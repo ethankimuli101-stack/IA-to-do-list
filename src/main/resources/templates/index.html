@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Minsoo's IB Tracker</title>
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #dbeafe; padding: 20px; color: #1e293b; }
+        h1 { color: #1e40af; }
+
+        /* Layout */
+        .form-box { background: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .main-layout { display: flex; gap: 25px; align-items: flex-start; }
+
+        /* Input Styling */
+        input, select { padding: 8px; margin-right: 10px; border: 1px solid #cbd5e1; border-radius: 6px; outline: none; }
+        .btn-add { background-color: #10b981; color: white; border: none; padding: 8px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+
+        .todo-section { flex: 1; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); min-width: 350px; }
+        .calendar-section { flex: 2; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
+
+        /* Task Tags */
+        .task-item { border-bottom: 1px solid #f1f5f9; padding: 12px 0; margin-bottom: 5px; }
+        .priority-tag { font-size: 10px; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; font-weight: bold; margin-left: 5px; }
+        .high { background: #fee2e2; color: #dc2626; }
+        .mid { background: #fef9c3; color: #ca8a04; }
+        .low { background: #dcfce7; color: #16a34a; }
+
+        .sort-bar { margin-bottom: 15px; font-size: 13px; color: #64748b; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; }
+        #calendar { max-height: 700px; }
+    </style>
+</head>
+<body>
+
+<h1>Welcome Minsoo</h1>
+
+<div class="form-box">
+    <h3>Add New Task</h3>
+    <form th:action="@{/add}" method="post">
+        <input type="text" name="title" placeholder="Task Title" required>
+        <input type="date" name="dueDate" required>
+        <input type="time" name="startTime" required>
+        <input type="text" name="category" placeholder="Category">
+
+        <select name="priority">
+            <option value="High">High Priority</option>
+            <option value="Mid">Mid Priority</option>
+            <option value="Low">Low Priority</option>
+        </select>
+
+        <label>Color:</label>
+        <input type="color" name="color" value="#3b82f6">
+
+        <button type="submit" class="btn-add">Add Task</button>
+    </form>
+</div>
+
+<div class="main-layout">
+    <div class="todo-section">
+        <h2>To-Do List</h2>
+        <div class="sort-bar">
+            Sort: <a th:href="@{/(sort='dueDate')}">Date</a> |
+            <a th:href="@{/(sort='priority')}">Priority</a> |
+            <a th:href="@{/(sort='category')}">Category</a>
+        </div>
+
+        <div th:each="task : ${tasks}" class="task-item" th:style="'border-left: 5px solid ' + ${task.color} + '; padding-left: 10px;'">
+            <strong th:text="${task.title}"></strong>
+            <span th:text="${task.priority}" th:classappend="${#strings.toLowerCase(task.priority)}" class="priority-tag"></span>
+            <br>
+            <small th:text="${task.dueDate} + ' at ' + ${task.startTime}"></small>
+
+            <div style="margin-top: 5px;">
+                <a th:href="@{/edit(id=${task.id})}" style="font-size: 12px; text-decoration: none;">Edit</a>
+                <form th:action="@{/delete}" method="post" style="display: inline; margin-left: 10px;">
+                    <input type="hidden" name="id" th:value="${task.id}" />
+                    <button type="submit" style="color: red; border: none; background: none; font-size: 12px; cursor: pointer;">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="calendar-section">
+        <h2>Calendar View</h2>
+        <div id='calendar'></div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        var tasks = /*[[${tasks}]]*/ [];
+
+        var events = tasks.map(function(task) {
+            // Default colors based on priority
+            var finalColor = '#3b82f6';
+            if (task.priority === 'High') finalColor = '#dc2626';
+            if (task.priority === 'Mid') finalColor = '#ca8a04';
+            if (task.priority === 'Low') finalColor = '#16a34a';
+
+            // Overwrite if custom color is picked
+            if (task.color && task.color !== '#3b82f6') {
+                finalColor = task.color;
+            }
+
+            return {
+                title: task.title,
+                start: task.dueDate + 'T' + task.startTime,
+                backgroundColor: finalColor,
+                borderColor: finalColor
+            };
+        });
+
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            events: events,
+            headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek' }
+        });
+        calendar.render();
+    });
+</script>
+
+</body>
+</html>

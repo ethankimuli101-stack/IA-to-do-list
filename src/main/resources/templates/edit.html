@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Edit Task</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background-color: #dbeafe; padding: 40px; }
+    .edit-card { background: white; padding: 25px; border-radius: 12px; max-width: 400px; margin: auto; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    input, select { display: block; width: 90%; padding: 10px; margin-bottom: 15px; border: 1px solid #cbd5e1; border-radius: 6px; }
+    .btn-save { background-color: #3b82f6; color: white; border: none; padding: 10px; width: 100%; border-radius: 6px; cursor: pointer; font-weight: bold; }
+</small></style>
+</head>
+<body>
+<div class="edit-card">
+  <h2>Edit Task</h2>
+  <form th:action="@{/update}" method="post">
+    <input type="hidden" name="id" th:value="${task.id}">
+
+    <label>Title</label>
+    <input type="text" name="title" th:value="${task.title}" required>
+
+    <label>Date</label>
+    <input type="date" name="dueDate" th:value="${task.dueDate}" required>
+
+    <label>Time</label>
+    <input type="time" name="startTime" th:value="${task.startTime}" required>
+
+    <label>Category</label>
+    <input type="text" name="category" th:value="${task.category}">
+
+    <label>Priority</label>
+    <select name="priority">
+      <option value="High" th:selected="${task.priority == 'High'}">High</option>
+      <option value="Mid" th:selected="${task.priority == 'Mid'}">Mid</option>
+      <option value="Low" th:selected="${task.priority == 'Low'}">Low</option>
+    </select>
+
+    <label>Color</label>
+    <input type="color" name="color" th:value="${task.color}">
+
+    <button type="submit" class="btn-save">Save Changes</button>
+  </form>
+  <br>
+  <a href="/" style="text-decoration: none; color: #64748b; font-size: 14px;">← Cancel</a>
+</div>
+</body>
+</html>
